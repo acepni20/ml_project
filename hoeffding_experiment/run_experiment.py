@@ -40,9 +40,9 @@ def main():
     save_results_txt(cfg, best, evals, filepath="results.txt")
 
     print("\n=== LATENT (TRUE FUNCTION) METRİKLER ===")
-    print(f"Train  MAPE: {evals['mape_train_lat']:.6f}")
-    print(f"Val    MAPE: {evals['mape_val_lat']:.6f}")
-    print(f"Test   MAPE: {evals['mape_test_lat']:.6f}")
+    print(f"MAPE  (Train/Val/Test): {evals['mape_train_lat']:.6f} / {evals['mape_val_lat']:.6f} / {evals['mape_test_lat']:.6f}")
+    print(f"RMSE  (Train/Val/Test): {evals['rmse_train_lat']:.6f} / {evals['rmse_val_lat']:.6f} / {evals['rmse_test_lat']:.6f}")
+    print(f"MAE   (Train/Val/Test): {evals['mae_train_lat']:.6f} / {evals['mae_val_lat']:.6f} / {evals['mae_test_lat']:.6f}")
     print(f"Coverage@95% (Train/Val/Test): {evals['cov_train']:.3f} / {evals['cov_val']:.3f} / {evals['cov_test']:.3f}")
     print(f"Mean Variance (Train/Val/Test): {evals['mean_var_train']:.6f} / {evals['mean_var_val']:.6f} / {evals['mean_var_test']:.6f}")
     print(f"tau^2 (post-hoc): {evals['tau2']:.4f}")

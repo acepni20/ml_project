@@ -4,7 +4,7 @@ from .model import ExactGPModel
 from .train import train_one
 from .predict import predict_latent_mean_std
 from .config import Config
-from .metrics import mape_manual
+from .metrics import mape_manual, rmse, mae
 import numpy as np
 
 def objective(trial, cfg: Config, train_x, train_y_obs, val_x, val_y_lat):
@@ -28,15 +28,22 @@ def objective(trial, cfg: Config, train_x, train_y_obs, val_x, val_y_lat):
     mu_val, std_val = predict_latent_mean_std(model, val_x)
     val_lat = val_y_lat.detach().cpu().numpy()
 
+    # Çoklu metrik: MAPE problemli olabilir, RMSE daha robust
     val_mape_lat = mape_manual(val_lat, mu_val)
+    val_rmse_lat = rmse(val_lat, mu_val)
+    val_mae_lat = mae(val_lat, mu_val)
+    
     coverage_val = np.mean((val_lat >= mu_val - 1.96*std_val) & (val_lat <= mu_val + 1.96*std_val))
     mean_var_val = (std_val**2).mean()
 
     cov_deficit = max(0.0, cfg.coverage_target - coverage_val)
     var_excess  = max(0.0, mean_var_val - cfg.var_cap)
 
+    # RMSE'yi ana metrik olarak kullan (daha robust)
+    # MAPE'yi de dahil et ama ağırlığını azalt
     combined = (
-        cfg.w_mape * val_mape_lat +
+        cfg.w_mape * 0.5 * val_mape_lat +      # MAPE ağırlığını yarıya indir
+        cfg.w_mape * 0.5 * (val_rmse_lat / 100) +  # RMSE ekle (normalize et)
         cfg.w_cov  * (cov_deficit ** 2) +
         cfg.w_var  * var_excess
     )

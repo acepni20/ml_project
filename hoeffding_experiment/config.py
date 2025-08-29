@@ -21,15 +21,15 @@ class Config:
     train_data_noise: float = 0.0
 
     # Likelihood gürültüsü için alt sınır (noise floor)
-    noise_lower_bound: float = 0.05
+    noise_lower_bound: float = 0.01  # Azaltıldı, daha esnek
 
     # Optuna arama
-    n_trials: int = 140
+    n_trials: int = 200  # ARD dahil daha fazla parametre olduğu için artırıldı
 
-    # Kombine objective ağırlıkları
-    w_mape: float = 2.0
-    w_cov:  float = 50.0
-    w_var:  float = 0.15
+    # Kombine objective ağırlıkları (RMSE eklenmesi ile revize)
+    w_mape: float = 1.0   # Azaltıldı, RMSE ile paylaşılacak
+    w_cov:  float = 50.0  # Coverage önemli, aynı kaldı
+    w_var:  float = 0.1   # Variance cezası hafif azaltıldı
 
     coverage_target: float = 0.95
-    var_cap: float = 2.0
+    var_cap: float = 3.0  # Variance cap artırıldı, daha esnek
