@@ -1,0 +1,41 @@
+Timestamp: 2025-09-02 11:55:37
+
+=== CONFIG ===
+device_str: cpu
+seed: 42
+N_TRAIN: 300
+N_VAL: 150
+N_TEST: 600
+TRAIN_MIN: -5.0
+TRAIN_MAX: 5.0
+TEST_MIN: -5.0
+TEST_MAX: 5.0
+train_data_noise: 0.0
+noise_lower_bound: 0.05
+n_trials: 50
+w_mape: 2.0
+w_cov: 50.0
+w_var: 0.15
+coverage_target: 0.95
+var_cap: 2.0
+
+=== BEST PARAMS ===
+kernel: Matern
+mean_function: zero
+lengthscale: 1.3777585392218563
+nu: 1.5
+outputscale: 98.21610324490634
+noise: 0.9693226757783472
+lr: 0.0035431164329458456
+
+=== LATENT (TRUE FUNCTION) METRICS ===
+Train  MAPE: 0.077779
+Val    MAPE: 0.047985
+Test   MAPE: 0.084929
+Coverage@95% (Train/Val/Test): 0.517 / 0.347 / 0.420
+Mean Variance (Train/Val/Test): 5.278112 / 9.293588 / 8.872900
+tau^2 (post-hoc): 4.000000
+
+=== TARGETS / CONSTRAINTS ===
+coverage_target: 0.95
+var_cap (mean variance cap): 2.0
