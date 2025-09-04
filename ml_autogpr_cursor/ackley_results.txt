@@ -1,0 +1,10 @@
+=== ACKLEY FUNCTION GPR EXPERIMENT RESULTS ===
+
+Properties: MULTIMODAL, Non-separable, Non-convex
+Domain: [-3,3]² (conservative)
+Execution time: 22.8s
+Best kernel: RQ
+Best mean: zero
+Test MAPE: 0.061150
+Test Coverage: 0.960
+Best params: {'lr': 0.04013397132919493, 'noise': 0.06517805612564438, 'kernel': 'RQ', 'outputscale': 2.868843963834049, 'lengthscale': 0.1518691717630621, 'alpha': 1.1973258472758719, 'mean_function': 'zero'}
