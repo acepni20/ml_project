@@ -1,0 +1,8 @@
+=== SPHERE FUNCTION GPR EXPERIMENT RESULTS ===
+
+Execution time: 28.7s
+Best kernel: RQ
+Best mean: linear
+Test MAPE: 0.007362
+Test Coverage: 0.967
+Best params: {'lr': 0.021862835380636405, 'noise': 0.12084388148971528, 'kernel': 'RQ', 'outputscale': 73.09135675783465, 'lengthscale': 0.3913330406716267, 'alpha': 0.1607038336578927, 'mean_function': 'linear'}
