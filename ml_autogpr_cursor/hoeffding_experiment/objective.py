@@ -9,8 +9,8 @@ import numpy as np
 
 def objective(trial, cfg: Config, train_x, train_y_obs, val_x, val_y_lat):
     """
-    Pure MAPE-only objective function
-    MAPE = Mean Absolute Percentage Error (0-1 scale, yüzdesel)
+    MAPE + Coverage objective (variance removed)
+    Balances accuracy with uncertainty calibration
     """
     lr    = trial.suggest_float("lr", 0.003, 0.05, log=True)
     noise = trial.suggest_float("noise", cfg.noise_lower_bound, 1.0, log=True)
@@ -32,10 +32,18 @@ def objective(trial, cfg: Config, train_x, train_y_obs, val_x, val_y_lat):
     mu_val, std_val = predict_latent_mean_std(model, val_x)
     val_lat = val_y_lat.detach().cpu().numpy()
 
-    # PURE MAPE only
     val_mape_lat = mape_manual(val_lat, mu_val)
+    coverage_val = np.mean((val_lat >= mu_val - 1.96*std_val) & (val_lat <= mu_val + 1.96*std_val))
+
+    # MAPE + Coverage only (remove variance term)
+    cov_deficit = max(0.0, cfg.coverage_target - coverage_val)
     
-    if not np.isfinite(val_mape_lat):
+    combined = (
+        cfg.w_mape * val_mape_lat +
+        cfg.w_cov  * (cov_deficit ** 2)
+        # Variance term REMOVED!
+    )
+    
+    if not np.isfinite(combined):
         return 1e9
-        
-    return val_mape_lat  # Only optimize MAPE
+    return combined# Only optimize MAPE

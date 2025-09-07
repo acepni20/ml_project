@@ -25,11 +25,10 @@ class Config:
 
     # Optuna arama
     n_trials: int = 50#make 50 for faster demo, 140
-
-    # Kombine objective ağırlıkları
-    w_mape: float = 2.0
-    w_cov:  float = 50.0
-    w_var:  float = 0.15
+    # Dual objective weights (variance removed)
+    w_mape: float = 2.0   # Accuracy weight
+    w_cov:  float = 50.0  # Coverage weight
+    # w_var removed!
 
     coverage_target: float = 0.95
-    var_cap: float = 2.0
+    # var_cap removed!
