@@ -26,37 +26,37 @@ def build_kernel(trial: optuna.trial.Trial):
 
     return kernel_name, covar, outputscale
 
-def build_mean_function(trial: optuna.trial.Trial):
+def build_mean_function(trial: optuna.trial.Trial, input_dim=2):
     mean_type = trial.suggest_categorical("mean_function", ["constant", "linear", "zero"])
     if mean_type == "constant":
         return gpytorch.means.ConstantMean(), mean_type
     elif mean_type == "linear":
-        return gpytorch.means.LinearMean(input_size=2), mean_type
+        return gpytorch.means.LinearMean(input_size=input_dim), mean_type
     else:
         return gpytorch.means.ZeroMean(), mean_type
 
-def rebuild_from_params(params: dict):
+def rebuild_from_params(params: dict, input_dim=2):
     kname = params["kernel"]
     outputscale = params["outputscale"]
     if kname == "RBF":
-        base = gpytorch.kernels.RBFKernel(ard_num_dims=2)
-        base.lengthscale = torch.tensor([params["lengthscale"], params["lengthscale"]])
+        base = gpytorch.kernels.RBFKernel(ard_num_dims=input_dim)
+        base.lengthscale = torch.tensor([params["lengthscale"]] * input_dim)
         covar = gpytorch.kernels.ScaleKernel(base)
     elif kname == "Matern":
-        base = gpytorch.kernels.MaternKernel(nu=params["nu"], ard_num_dims=2)
-        base.lengthscale = torch.tensor([params["lengthscale"], params["lengthscale"]])
+        base = gpytorch.kernels.MaternKernel(nu=params["nu"], ard_num_dims=input_dim)
+        base.lengthscale = torch.tensor([params["lengthscale"]] * input_dim)
         covar = gpytorch.kernels.ScaleKernel(base)
     else:  # RQ
-        base = gpytorch.kernels.RQKernel(alpha=params["alpha"], ard_num_dims=2)
-        base.lengthscale = torch.tensor([params["lengthscale"], params["lengthscale"]])
+        base = gpytorch.kernels.RQKernel(alpha=params["alpha"], ard_num_dims=input_dim)
+        base.lengthscale = torch.tensor([params["lengthscale"]] * input_dim)
         covar = gpytorch.kernels.ScaleKernel(base)
     covar.outputscale = outputscale
     return covar
 
-def rebuild_mean_from_params(params: dict):
+def rebuild_mean_from_params(params: dict, input_dim=2):
     if params["mean_function"] == "constant":
         return gpytorch.means.ConstantMean()
     elif params["mean_function"] == "linear":
-        return gpytorch.means.LinearMean(input_size=2)
+        return gpytorch.means.LinearMean(input_size=input_dim)
     else:
         return gpytorch.means.ZeroMean()

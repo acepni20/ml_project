@@ -15,8 +15,9 @@ def objective(trial, cfg: Config, train_x, train_y_obs, val_x, val_y_lat):
     lr    = trial.suggest_float("lr", 0.003, 0.05, log=True)
     noise = trial.suggest_float("noise", cfg.noise_lower_bound, 1.0, log=True)
 
-    kname, covar_module, outputscale = build_kernel(trial)
-    mean_module, mean_type = build_mean_function(trial)
+    input_dim = train_x.shape[-1]  # Get input dimension from data
+    kname, covar_module, outputscale = build_kernel(trial, input_dim)
+    mean_module, mean_type = build_mean_function(trial, input_dim)
 
     likelihood = gpytorch.likelihoods.GaussianLikelihood(
         noise_constraint=gpytorch.constraints.GreaterThan(cfg.noise_lower_bound)
