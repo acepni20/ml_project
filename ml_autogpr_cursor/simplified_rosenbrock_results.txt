@@ -1,0 +1,11 @@
+=== SIMPLIFIED ROSENBROCK FUNCTION GPR EXPERIMENT RESULTS ===
+
+Properties: Unimodal, Non-separable, Non-convex (banana valley)
+Global minimum: (1,1)
+NO post-hoc calibration (τ² = 0)
+Execution time: 26.8s
+Best kernel: Matern
+Best mean: zero
+Test MAPE: 0.444269
+Test Coverage: 0.033
+Best params: {'lr': 0.0033029615293403932, 'noise': 0.24383502870525214, 'kernel': 'Matern', 'outputscale': 7.592598020011247, 'nu': 1.5, 'lengthscale': 0.8610747505648634, 'mean_function': 'zero'}
