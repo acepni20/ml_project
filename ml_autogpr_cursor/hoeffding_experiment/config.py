@@ -26,10 +26,9 @@ class Config:
     # Optuna arama
     n_trials: int = 50#make 50 for faster demo, 140
 
-    # Kombine objective ağırlıkları
-    w_mape: float = 2.0
-    w_cov:  float = 50.0
-    w_var:  float = 0.15
-
-    coverage_target: float = 0.95
-    var_cap: float = 2.0
+    # Simplified objective: MAPE-only optimization
+    # (Coverage and variance still monitored but not optimized)
+    
+    # Monitoring targets (for reporting only)
+    coverage_target: float = 0.95  # Still track if coverage is good
+    var_cap: float = 2.0           # Still monitor variance levels
