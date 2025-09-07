@@ -1,27 +1,27 @@
 import torch, gpytorch, optuna
 
-def build_kernel(trial: optuna.trial.Trial):
+def build_kernel(trial: optuna.trial.Trial, input_dim=2):
     kernel_name = trial.suggest_categorical("kernel", ["RBF", "Matern", "RQ"])
     outputscale = trial.suggest_float("outputscale", 0.3, 100.0, log=True)
 
     if kernel_name == "RBF":
         ls = trial.suggest_float("lengthscale", 1e-3, 10.0, log=True)
-        base = gpytorch.kernels.RBFKernel(ard_num_dims=2)
-        base.lengthscale = torch.tensor([ls, ls])
+        base = gpytorch.kernels.RBFKernel(ard_num_dims=input_dim)
+        base.lengthscale = torch.tensor([ls] * input_dim)
         covar = gpytorch.kernels.ScaleKernel(base); covar.outputscale = outputscale
 
     elif kernel_name == "Matern":
         nu = trial.suggest_categorical("nu", [0.5, 1.5, 2.5])
         ls = trial.suggest_float("lengthscale", 0.05, 3.0, log=True)
-        base = gpytorch.kernels.MaternKernel(nu=nu, ard_num_dims=2)
-        base.lengthscale = torch.tensor([ls, ls])
+        base = gpytorch.kernels.MaternKernel(nu=nu, ard_num_dims=input_dim)
+        base.lengthscale = torch.tensor([ls] * input_dim)
         covar = gpytorch.kernels.ScaleKernel(base); covar.outputscale = outputscale
 
     else:  # RQ
         ls = trial.suggest_float("lengthscale", 0.05, 3.0, log=True)
         alpha = trial.suggest_float("alpha", 0.1, 2.0, log=True)
-        base = gpytorch.kernels.RQKernel(alpha=alpha, ard_num_dims=2)
-        base.lengthscale = torch.tensor([ls, ls])
+        base = gpytorch.kernels.RQKernel(alpha=alpha, ard_num_dims=input_dim)
+        base.lengthscale = torch.tensor([ls] * input_dim)
         covar = gpytorch.kernels.ScaleKernel(base); covar.outputscale = outputscale
 
     return kernel_name, covar, outputscale
