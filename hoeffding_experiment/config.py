@@ -5,7 +5,7 @@ class Config:
     # Cihaz & tohum
     device_str: str = "cpu"
     seed: int = 42
-
+    DIMENSIONS: int = 2 #2D or 1D
     # Veri boyutları
     N_TRAIN: int = 300
     N_VAL:   int = 150
