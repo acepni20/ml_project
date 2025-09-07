@@ -59,7 +59,7 @@ def prepare_benchmark_data(cfg, benchmark_func, function_name):
     device = torch.device(cfg.device_str)
 
     # Generate data
-    all_train_x = torch.rand(cfg.N_TRAIN + cfg.N_VAL, 2) * (cfg.TRAIN_MAX - cfg.TRAIN_MIN) + cfg.TRAIN_MIN
+    all_train_x = torch.rand(cfg.N_TRAIN + cfg.N_VAL, cfg.DIMENSIONS) * (cfg.TRAIN_MAX - cfg.TRAIN_MIN) + cfg.TRAIN_MIN
     
     # Apply domain adjustment for specific functions
     if function_name == 'ackley':
@@ -81,7 +81,7 @@ def prepare_benchmark_data(cfg, benchmark_func, function_name):
     val_y_lat = all_train_y_latent[cfg.N_TRAIN:].to(device)
 
     # Test data
-    test_x = torch.rand(cfg.N_TEST, 2) * (cfg.TEST_MAX - cfg.TEST_MIN) + cfg.TEST_MIN
+    test_x = torch.rand(cfg.N_TEST, cfg.DIMENSIONS) * (cfg.TEST_MAX - cfg.TEST_MIN) + cfg.TEST_MIN
     if function_name == 'ackley':
         test_x = test_x * domain_scale
     test_x = test_x.to(device)
@@ -147,8 +147,8 @@ def main(function_name="rosenbrock"):
     print(f"\n🔍 Running GPR optimization for {benchmark_info['name']}...")
     best = run_optuna(cfg, train_x, train_y_obs, val_x, val_y_lat)
 
-    covar_module = rebuild_from_params(best)
-    mean_module = rebuild_mean_from_params(best)
+    covar_module = rebuild_from_params(best, cfg.DIMENSIONS)
+    mean_module = rebuild_mean_from_params(best, cfg.DIMENSIONS)
     likelihood = gpytorch.likelihoods.GaussianLikelihood(
         noise_constraint=gpytorch.constraints.GreaterThan(cfg.noise_lower_bound)
     )
