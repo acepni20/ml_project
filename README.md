@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/22134177/README.md)
 # ml_autoGPR
 
 ## Aksiyon Listesi:
@@ -87,7 +86,7 @@ Referanslar:
 
 Problem Seti:
 - Constraint Satisfaction Problem
-- Design Optimization / Bayesian Optimization
+- Hyperparameter Optimization / Design Optimization / Bayesian Optimization
 - Mixed Integer Optimization
 - ...
 

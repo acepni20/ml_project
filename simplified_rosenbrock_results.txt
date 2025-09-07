@@ -1,0 +1,6 @@
+=== SIMPLIFIED ROSENBROCK RESULTS ===
+NO post-hoc calibration
+Runtime: 113.2s
+MAPE: 0.285097
+Coverage: 0.103
+Best kernel: Matern
