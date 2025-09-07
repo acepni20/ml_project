@@ -51,7 +51,7 @@ def main():
     print(f"📊 MAPE  (Train/Val/Test): {evals['mape_train_lat']:.4f} / {evals['mape_val_lat']:.4f} / {evals['mape_test_lat']:.4f}")
 
     print(f"🎯 Coverage@95% (Train/Val/Test): {evals['cov_train']:.3f} / {evals['cov_val']:.3f} / {evals['cov_test']:.3f}")
-    print(f"🔧 Post-hoc Calibration τ²: {evals['tau2']:.4f}")
+    print(f"🔧 Calibration: τ²={evals['tau2']:.4f} (simplified - no post-hoc)")
     print(f"🎵 Training Data Noise: {cfg.train_data_noise} (1D scenario)")
     print("="*60)
 
@@ -60,7 +60,7 @@ def main():
     
     # Main 1D GP plot
     plot_1d_gp_results(evals, best, train_x, train_y_obs, val_x, val_y_lat, cfg,
-                      title_suffix=f" | Kernel: {best['kernel']} | τ²: {evals['tau2']:.3f}")
+                      title_suffix=f" | Kernel: {best['kernel']} | Simplified (no τ²)")
     
     
     
