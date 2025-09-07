@@ -1,6 +1,6 @@
 === SPHERE FUNCTION GPR EXPERIMENT RESULTS ===
 
-Execution time: 28.8s
+Execution time: 29.0s
 Best kernel: RQ
 Best mean: linear
 Test MAPE: 0.007362

@@ -1,7 +1,7 @@
 === SHIFTED SPHERE FUNCTION GPR EXPERIMENT RESULTS ===
 
 Global minimum: (1.5, -1.0)
-Execution time: 27.9s
+Execution time: 28.5s
 Best kernel: RQ
 Best mean: linear
 Test MAPE: 0.014490

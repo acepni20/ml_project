@@ -3,7 +3,7 @@
 Properties: Unimodal, Non-separable, Non-convex (banana valley)
 Global minimum: (1,1)
 NO post-hoc calibration (τ² = 0)
-Execution time: 26.8s
+Execution time: 27.0s
 Best kernel: Matern
 Best mean: zero
 Test MAPE: 0.444269

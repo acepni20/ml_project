@@ -2,7 +2,7 @@
 
 Properties: MULTIMODAL, Non-separable, Non-convex
 Domain: [-3,3]² (conservative)
-Execution time: 22.8s
+Execution time: 23.5s
 Best kernel: RQ
 Best mean: zero
 Test MAPE: 0.061150
