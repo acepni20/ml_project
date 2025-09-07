@@ -8,6 +8,10 @@ from .metrics import mape_manual
 import numpy as np
 
 def objective(trial, cfg: Config, train_x, train_y_obs, val_x, val_y_lat):
+    """
+    Pure MAPE-only objective function
+    MAPE = Mean Absolute Percentage Error (0-1 scale, yüzdesel)
+    """
     lr    = trial.suggest_float("lr", 0.003, 0.05, log=True)
     noise = trial.suggest_float("noise", cfg.noise_lower_bound, 1.0, log=True)
 
@@ -21,25 +25,17 @@ def objective(trial, cfg: Config, train_x, train_y_obs, val_x, val_y_lat):
 
     model = ExactGPModel(train_x, train_y_obs, likelihood, mean_module, covar_module).to(cfg.device_str)
 
-    # Eğitim
+    # Training
     train_one(model, likelihood, train_x, train_y_obs, lr=lr)
 
-    # VAL latent metrikler
+    # VAL latent metrics
     mu_val, std_val = predict_latent_mean_std(model, val_x)
     val_lat = val_y_lat.detach().cpu().numpy()
 
+    # PURE MAPE only
     val_mape_lat = mape_manual(val_lat, mu_val)
-    coverage_val = np.mean((val_lat >= mu_val - 1.96*std_val) & (val_lat <= mu_val + 1.96*std_val))
-    mean_var_val = (std_val**2).mean()
-
-    cov_deficit = max(0.0, cfg.coverage_target - coverage_val)
-    var_excess  = max(0.0, mean_var_val - cfg.var_cap)
-
-    combined = (
-        cfg.w_mape * val_mape_lat +
-        cfg.w_cov  * (cov_deficit ** 2) +
-        cfg.w_var  * var_excess
-    )
-    if not np.isfinite(combined):
+    
+    if not np.isfinite(val_mape_lat):
         return 1e9
-    return combined
+        
+    return val_mape_lat  # Only optimize MAPE
