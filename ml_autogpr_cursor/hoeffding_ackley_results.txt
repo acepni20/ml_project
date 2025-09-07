@@ -1,0 +1,11 @@
+=== HOEFFDING ANALYSIS: Ackley Function ===
+
+Function: ackley
+Properties: Multimodal, Non-separable, Non-shifted, Non-convex
+Best kernel: RBF
+GPR MAPE: 0.047841 (4.78% error)
+Empirical valid rate: 0.918333
+Delta: 0.05
+Eta: 0.5
+n_small: 1000, epsilon: 0.042947, violations: 0
+n_large: 2050, epsilon: 0.029995, violations: 0
