@@ -1,5 +1,31 @@
 import numpy as np
 import torch
+
+def get_function_by_name(function_name: str):
+    """
+    Get function by name for dynamic function selection
+    """
+    function_mapping = {
+        'rosenbrock': rosenbrock_2d,
+        'rosenbrock_1d': rosenbrock_1d,
+        'rosenbrock_2d': rosenbrock_2d,
+        'rosenbrock_nd': rosenbrock_nd,
+        'sphere': sphere_2d,
+        'sphere_2d': sphere_2d,
+        'sphere_nd': sphere_nd,
+        'shifted_sphere': shifted_sphere_2d,
+        'shifted_sphere_2d': shifted_sphere_2d,
+        'ackley': ackley_2d,
+        'ackley_2d': ackley_2d,
+        'ackley_nd': ackley_nd,
+        'sin_1d': sin_1d
+    }
+    
+    if function_name in function_mapping:
+        return function_mapping[function_name]
+    else:
+        available_functions = list(function_mapping.keys())
+        raise ValueError(f"Unknown function '{function_name}'. Available functions: {available_functions}")
 def rosenbrock_1d(x):
     return (1 - x) ** 2 + 0.1 * (x**2 - x) ** 2
 

@@ -4,13 +4,13 @@ from .model import ExactGPModel
 from .train import train_one
 from .predict import predict_latent_mean_std
 from .config import Config
-from .metrics import mape_manual
+from .metrics import mape_manual, max_absolute_error
 import numpy as np
 
 def objective(trial, cfg: Config, train_x, train_y_obs, val_x, val_y_lat):
     """
-    MAPE + Coverage objective (variance removed)
-    Balances accuracy with uncertainty calibration
+    MAPE + Coverage + Max Absolute Error objective
+    Balances accuracy, uncertainty calibration, and max error constraint
     """
     lr    = trial.suggest_float("lr", 0.003, 0.05, log=True)
     noise = trial.suggest_float("noise", cfg.noise_lower_bound, 1.0, log=True)
@@ -34,13 +34,16 @@ def objective(trial, cfg: Config, train_x, train_y_obs, val_x, val_y_lat):
 
     val_mape_lat = mape_manual(val_lat, mu_val)
     coverage_val = np.mean((val_lat >= mu_val - 1.96*std_val) & (val_lat <= mu_val + 1.96*std_val))
+    max_ae_val = max_absolute_error(val_lat, mu_val)
 
-    # OBJECTİVE: MAPE + Coverage
+    # OBJECTIVE: MAPE + Coverage + Max Absolute Error
     cov_deficit = max(0.0, cfg.coverage_target - coverage_val)
+    max_ae_penalty = max(0.0, max_ae_val - cfg.max_ae_target)  # Penalty if max_ae exceeds target
     
     combined = (
         cfg.w_mape * val_mape_lat +
-        cfg.w_cov  * (cov_deficit ** 2)
+        cfg.w_cov  * (cov_deficit ** 2) +
+        cfg.w_max_ae * (max_ae_penalty ** 2)
     )
     
     if not np.isfinite(combined):
