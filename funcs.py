@@ -139,7 +139,7 @@ def empc_2d(xy):
     
     Note: Returns NaN for invalid regions - use with rejection sampling!
     """
-    from .eMPC_di import eMPC_di
+    from eMPC_di import eMPC_di
     
     # Handle both single points and batches
     if xy.ndim == 1:
@@ -150,7 +150,7 @@ def empc_2d(xy):
         state = xy[i].astype(np.float64)  # [position, velocity]
         try:
             control, region = eMPC_di(state)
-            if region > 0:  # Valid region
+            if region > 0 and not np.isnan(control[0]):  # Valid region and not NaN
                 results.append(float(control[0]))
             else:  # Invalid region - return NaN (will be handled by rejection sampling)
                 results.append(np.nan)
@@ -159,6 +159,42 @@ def empc_2d(xy):
             results.append(np.nan)
     
     return np.array(results)
+
+def empc_generate_samples(n_samples, domain_range=5.0, max_attempts=None, seed=42):
+    """
+    Generate eMPC samples using rejection sampling - convenience function
+    
+    This is a wrapper around the eMPC function to generate valid training data
+    """
+    from eMPC_di import eMPC_di
+    
+    np.random.seed(seed)
+    valid_x = []
+    valid_y = []
+    attempts = 0
+    max_attempts = max_attempts or (n_samples * 20)
+    
+    while len(valid_x) < n_samples and attempts < max_attempts:
+        # Sample random point from domain
+        candidate_x = np.random.uniform(-domain_range, domain_range, 2)
+        
+        try:
+            # Evaluate eMPC function
+            control_output, region = eMPC_di(candidate_x)
+            
+            # Accept if valid (region > 0 and not NaN)
+            if region > 0 and not np.isnan(control_output[0]):
+                valid_x.append(candidate_x.copy())
+                valid_y.append(control_output[0])
+            
+        except Exception:
+            # Invalid point - reject
+            pass
+        
+        attempts += 1
+    
+    acceptance_rate = len(valid_x) / attempts * 100 if attempts > 0 else 0
+    return np.array(valid_x), np.array(valid_y), acceptance_rate
 
 def empc_nd(x):
     """
