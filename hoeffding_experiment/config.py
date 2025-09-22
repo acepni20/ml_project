@@ -29,6 +29,8 @@ class Config:
     # Kombine objective ağırlıkları
     w_mape: float = 2.0
     w_cov:  float = 50.0
+    w_max_ae: float = 100.0  # Weight for maximum absolute error constraint
 
     coverage_target: float = 0.95
+    max_ae_target: float = 0.05  # Target for maximum absolute error
    

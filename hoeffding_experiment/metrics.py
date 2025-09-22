@@ -9,3 +9,13 @@ def smape(y_true, y_pred, eps=1e-8):
     y_true, y_pred = np.array(y_true), np.array(y_pred)
     denom = (np.abs(y_true) + np.abs(y_pred)) / 2.0
     return np.mean(np.abs(y_true - y_pred) / (denom + eps))
+
+def max_absolute_error(y_true, y_pred):
+    """Calculate maximum absolute error between true and predicted values"""
+    y_true, y_pred = np.array(y_true), np.array(y_pred)
+    return np.max(np.abs(y_true - y_pred))
+
+def mean_absolute_error(y_true, y_pred):
+    """Calculate mean absolute error between true and predicted values"""
+    y_true, y_pred = np.array(y_true), np.array(y_pred)
+    return np.mean(np.abs(y_true - y_pred))

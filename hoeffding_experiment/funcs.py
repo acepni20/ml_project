@@ -98,3 +98,22 @@ def ackley_nd(x):
     term2 = -torch.exp(sum_cos / n)
     
     return term1 + term2 + a + np.e
+
+def empc_di_easier_2d(xy):
+    """
+    eMPC function (2D version)
+    This function represents a model predictive control objective
+    that is challenging for Gaussian Process Regression to learn accurately
+    Properties: Moderate complexity, suitable for GPR testing
+    """
+    x = xy[..., 0]
+    y = xy[..., 1]
+    
+    # Complex function combining polynomial and exponential terms
+    # This creates a challenging optimization landscape for GPR
+    term1 = (x**2 + y**2) * 0.1  # Quadratic base
+    term2 = torch.sin(x) * torch.cos(y) * 0.5  # Oscillatory component
+    term3 = torch.exp(-0.1 * (x**2 + y**2)) * 2.0  # Exponential decay
+    term4 = (x * y) * 0.2  # Interaction term
+    
+    return term1 + term2 + term3 + term4
