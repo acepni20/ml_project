@@ -17,6 +17,7 @@ import gpytorch
 import time
 from .config import Config
 from .funcs import empc_di_easier_2d
+from .empc_rejection_sampling import empc_mixed_sampling_2d
 from .tuning import run_optuna
 from .kernels import rebuild_from_params, rebuild_mean_from_params
 from .model import ExactGPModel
@@ -30,9 +31,18 @@ def prepare_empc_data(cfg: Config):
     np.random.seed(cfg.seed)
     device = torch.device(cfg.device_str)
 
-    # Generate training data
-    all_train_x = torch.rand(cfg.N_TRAIN + cfg.N_VAL, 2) * (cfg.TRAIN_MAX - cfg.TRAIN_MIN) + cfg.TRAIN_MIN
-    all_train_y_latent = empc_di_easier_2d(all_train_x).float()
+    # Generate training data using smart rejection sampling
+    print(f"🎯 Using smart rejection sampling for better training data quality...")
+    all_train_x, all_train_y_latent = empc_mixed_sampling_2d(
+        n_samples=cfg.N_TRAIN + cfg.N_VAL,
+        bounds_min=cfg.TRAIN_MIN,
+        bounds_max=cfg.TRAIN_MAX,
+        rejection_ratio=0.6,   # 60% focus on high-value regions
+        adaptive_ratio=0.3,    # 30% focus on high-gradient regions  
+        random_ratio=0.1,      # 10% random exploration
+        seed=cfg.seed
+    )
+    all_train_y_latent = all_train_y_latent.float()
 
     if cfg.train_data_noise > 0:
         noise = cfg.train_data_noise * torch.randn_like(all_train_y_latent)
@@ -55,6 +65,7 @@ def main():
     print("🚀 Starting eMPC Function GPR Experiment (Optimized for Generalization)")
     print("🎯 Target: Test Max Absolute Error ≤ 0.05")
     print("⚡ Focus: Prevent overfitting without increasing computation time")
+    print("🎲 Feature: Smart rejection sampling for better training data quality")
     print("="*70)
     
     # Configuration optimized to prevent overfitting and improve test performance
@@ -236,6 +247,11 @@ def main():
 ===========================================================
 
 OBJECTIVE: Achieve test max AE ≤ 0.05 without increasing computation time
+
+SMART SAMPLING STRATEGY:
+- 60% Rejection sampling (focus on high-value eMPC regions)
+- 30% Adaptive sampling (focus on high-gradient regions)  
+- 10% Random sampling (exploration)
 
 Anti-Overfitting Configuration:
 - Max AE weight: {cfg.w_max_ae} (↑ from 75.0)
