@@ -15,11 +15,12 @@ import time
 import argparse
 from .config import Config
 from .tuning import run_optuna
+from .tuning_max_ae import run_optuna_max_ae
 from .kernels import rebuild_from_params, rebuild_mean_from_params
 from .model import ExactGPModel
 from .train import train_one
 from .predict import predict_latent_mean_std
-from .metrics import mape_manual
+from .metrics import mape_manual, mae
 
 # N-Dimensional Benchmark function mapping
 BENCHMARK_FUNCTIONS_ND = {
@@ -272,7 +273,17 @@ def main(function_name="sphere", dimensions=3):
     
     # Run optimization
     print(f"\n🔍 Running {dimensions}D GPR optimization...")
-    best = run_optuna(cfg, train_x, train_y_obs, val_x, val_y_lat)
+    
+    # Choice of objective function
+    use_max_ae_objective = True  # Set to False for original objective
+    max_ae_target = 0.05
+    
+    if use_max_ae_objective:
+        print(f"🎯 Using Max AE Objective (target ≤ {max_ae_target})")
+        best = run_optuna_max_ae(cfg, train_x, train_y_obs, val_x, val_y_lat, "adaptive", max_ae_target)
+    else:
+        print("📊 Using Original MAPE + Coverage Objective")
+        best = run_optuna(cfg, train_x, train_y_obs, val_x, val_y_lat)
 
     # Build final model
     covar_module = rebuild_from_params(best, dimensions)
@@ -290,6 +301,8 @@ def main(function_name="sphere", dimensions=3):
     mu_test, std_test = predict_latent_mean_std(model, test_x)
     test_lat_np = test_lat.detach().cpu().numpy()
     test_mape = mape_manual(test_lat_np, mu_test)
+    test_mae = mae(test_lat_np, mu_test)
+    test_max_ae = np.max(np.abs(test_lat_np - mu_test))
     coverage = np.mean((test_lat_np >= mu_test - 1.96*std_test) & (test_lat_np <= mu_test + 1.96*std_test))
     
     total_time = time.time() - start_time
@@ -299,10 +312,19 @@ def main(function_name="sphere", dimensions=3):
     print(f"🎯 {dimensions}D {benchmark_info['name'].upper()} RESULTS")  
     print("="*60)
     print(f"⏱️  Total time: {total_time:.1f}s")
-    print(f"📊 Test MAPE: {test_mape:.6f} ({test_mape*100:.2f}% avg error)")
-    print(f"🎯 Coverage: {coverage:.3f}")
+    print(f"📊 Test MAE: {test_mae:.6f}")
+    print(f"🎯 Test Max AE: {test_max_ae:.6f} (target: ≤ {max_ae_target if 'max_ae_target' in locals() else 0.05})")
+    print(f"📈 Coverage: {coverage:.3f}")
     print(f"🏆 Best kernel: {best['kernel']}")
     print(f"📐 Input dimension: {dimensions}D")
+    
+    # Check max AE constraint
+    max_ae_constraint = max_ae_target if 'max_ae_target' in locals() else 0.05
+    if test_max_ae <= max_ae_constraint:
+        print("   ✅ GOAL MET: Max AE within target!")
+    else:
+        print(f"   ❌ GOAL NOT MET: Max AE = {test_max_ae:.6f} > {max_ae_constraint}")
+        print("   🔧 Consider: More data, different kernels, or hyperparameter tuning")
     
     # Performance assessment
     if test_mape < 0.02:
