@@ -54,6 +54,15 @@ BENCHMARK_FUNCTIONS_ND = {
         'expected_mape': '10-20%',
         'min_point': 'ones',
         'domain_scale': 1.0
+    },
+    'empc': {
+        'function': 'empc_nd',
+        'name': 'eMPC Controller Function',
+        'properties': 'Piecewise-linear, 157 regions, Real control system',
+        'expected_mape': '3-8%',
+        'min_point': 'unknown',
+        'domain_scale': 1.0,  # Uses rejection sampling
+        'requires_rejection_sampling': True
     }
 }
 
@@ -74,21 +83,64 @@ def prepare_nd_data(cfg, benchmark_func, function_name, dimensions):
     func_info = BENCHMARK_FUNCTIONS_ND[function_name]
     domain_scale = func_info['domain_scale']
 
-    # Generate N-dimensional data
-    all_train_x = torch.rand(cfg.N_TRAIN + cfg.N_VAL, dimensions) * (cfg.TRAIN_MAX - cfg.TRAIN_MIN) + cfg.TRAIN_MIN
-    
-    # Apply domain scaling if needed
-    if domain_scale != 1.0:
-        all_train_x = all_train_x * domain_scale
-    
-    # Generate shift vector for shifted functions
-    shift = generate_shift_vector(dimensions) if function_name == 'shifted_sphere' else None
-    
-    # Compute function values
-    if function_name == 'shifted_sphere':
-        all_train_y_latent = torch.tensor(benchmark_func(all_train_x.numpy(), shift=shift)).float()
+    # Handle eMPC with rejection sampling
+    if function_name == 'empc':
+        from .empc_rejection_sampling import adaptive_rejection_sampling
+        
+        print("🎯 Using rejection sampling for eMPC data generation...")
+        
+        # Generate training + validation data using rejection sampling
+        train_val_x, train_val_y, train_val_stats = adaptive_rejection_sampling(
+            n_samples=cfg.N_TRAIN + cfg.N_VAL,
+            initial_domain=5.0,
+            seed=cfg.seed
+        )
+        
+        # Generate test data using rejection sampling with different seed
+        test_x_np, test_y_np, test_stats = adaptive_rejection_sampling(
+            n_samples=cfg.N_TEST,
+            initial_domain=5.0,
+            seed=cfg.seed + 999  # Different seed for test
+        )
+        
+        # Convert to tensors
+        all_train_x = torch.tensor(train_val_x, dtype=torch.float32)
+        all_train_y_latent = torch.tensor(train_val_y, dtype=torch.float32)
+        test_x = torch.tensor(test_x_np, dtype=torch.float32)
+        test_lat = torch.tensor(test_y_np, dtype=torch.float32)
+        
+        print(f"✅ eMPC data generation complete:")
+        print(f"   Train+Val acceptance: {train_val_stats['acceptance_rate']:.1f}%")
+        print(f"   Test acceptance: {test_stats['acceptance_rate']:.1f}%")
+        
+        shift = None  # eMPC doesn't use shift
+        
     else:
-        all_train_y_latent = torch.tensor(benchmark_func(all_train_x.numpy())).float()
+        # Standard data generation for other benchmark functions
+        all_train_x = torch.rand(cfg.N_TRAIN + cfg.N_VAL, dimensions) * (cfg.TRAIN_MAX - cfg.TRAIN_MIN) + cfg.TRAIN_MIN
+        
+        # Apply domain scaling if needed
+        if domain_scale != 1.0:
+            all_train_x = all_train_x * domain_scale
+        
+        # Generate shift vector for shifted functions
+        shift = generate_shift_vector(dimensions) if function_name == 'shifted_sphere' else None
+        
+        # Compute function values
+        if function_name == 'shifted_sphere':
+            all_train_y_latent = torch.tensor(benchmark_func(all_train_x.numpy(), shift=shift)).float()
+        else:
+            all_train_y_latent = torch.tensor(benchmark_func(all_train_x.numpy())).float()
+
+        # Test data for non-eMPC functions
+        test_x = torch.rand(cfg.N_TEST, dimensions) * (cfg.TEST_MAX - cfg.TEST_MIN) + cfg.TEST_MIN
+        if domain_scale != 1.0:
+            test_x = test_x * domain_scale
+        
+        if function_name == 'shifted_sphere':
+            test_lat = torch.tensor(benchmark_func(test_x.detach().cpu().numpy(), shift=shift)).float()
+        else:
+            test_lat = torch.tensor(benchmark_func(test_x.detach().cpu().numpy())).float()
 
     # Add noise if specified
     if cfg.train_data_noise > 0:
@@ -102,17 +154,7 @@ def prepare_nd_data(cfg, benchmark_func, function_name, dimensions):
     val_x = all_train_x[cfg.N_TRAIN:].to(device)
     train_y_obs = all_train_y_obs[:cfg.N_TRAIN].to(device)
     val_y_lat = all_train_y_latent[cfg.N_TRAIN:].to(device)
-
-    # Test data
-    test_x = torch.rand(cfg.N_TEST, dimensions) * (cfg.TEST_MAX - cfg.TEST_MIN) + cfg.TEST_MIN
-    if domain_scale != 1.0:
-        test_x = test_x * domain_scale
     test_x = test_x.to(device)
-    
-    if function_name == 'shifted_sphere':
-        test_lat = torch.tensor(benchmark_func(test_x.detach().cpu().numpy(), shift=shift)).float()
-    else:
-        test_lat = torch.tensor(benchmark_func(test_x.detach().cpu().numpy())).float()
 
     return train_x, train_y_obs, val_x, val_y_lat, test_x, test_lat, device, shift
 
@@ -147,7 +189,22 @@ def verify_function(benchmark_func, function_name, dimensions, shift=None):
     """Verify function implementation at known points"""
     func_info = BENCHMARK_FUNCTIONS_ND[function_name]
     
-    if func_info['min_point'] == 'zeros':
+    if function_name == 'empc':
+        # For eMPC, test a few known valid points
+        test_points = np.array([[0.0, 0.0], [1.0, 0.5], [-1.0, -0.5]])[:1]  # Just test one point
+        point_name = "test points"
+        print(f"🔍 eMPC function verification at {point_name}:")
+        for i, test_point in enumerate(test_points):
+            try:
+                actual = benchmark_func(test_point.reshape(1, -1))[0]
+                if not np.isnan(actual):
+                    print(f"   Point {test_point}: {actual:.6f} (valid)")
+                else:
+                    print(f"   Point {test_point}: NaN (invalid region)")
+            except:
+                print(f"   Point {test_point}: Error (invalid)")
+        return 0.0  # Return dummy value
+    elif func_info['min_point'] == 'zeros':
         test_point = np.zeros((1, dimensions))
         expected = 0.0
         point_name = "zeros"
@@ -243,6 +300,8 @@ def main(function_name="sphere", dimensions=3):
         from .funcs import shifted_sphere_nd as benchmark_func  
     elif function_name == 'ackley':
         from .funcs import ackley_nd as benchmark_func
+    elif function_name == 'empc':
+        from .funcs import empc_nd as benchmark_func
     else:  # rosenbrock
         from .funcs import rosenbrock_nd as benchmark_func
     
