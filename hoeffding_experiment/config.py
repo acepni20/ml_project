@@ -27,9 +27,9 @@ class Config:
     n_trials: int = 50#make 50 for faster demo, 140
 
     # Kombine objective ağırlıkları
-    w_mape: float = 2.0
-    w_cov:  float = 50.0
-    w_max_ae: float = 10.0  # Weight for max absolute error penalty
+    w_mape: float = 0.6
+    w_cov:  float = 20.0
+    w_max_ae: float = 90.0  # Weight for max absolute error penalty
 
     coverage_target: float = 0.95
     max_ae_target: float = 0.05  # Target max absolute error threshold

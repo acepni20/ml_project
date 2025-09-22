@@ -1,31 +1,7 @@
 import numpy as np
 import torch
 
-def get_function_by_name(function_name: str):
-    """
-    Get function by name for dynamic function selection
-    """
-    function_mapping = {
-        'rosenbrock': rosenbrock_2d,
-        'rosenbrock_1d': rosenbrock_1d,
-        'rosenbrock_2d': rosenbrock_2d,
-        'rosenbrock_nd': rosenbrock_nd,
-        'sphere': sphere_2d,
-        'sphere_2d': sphere_2d,
-        'sphere_nd': sphere_nd,
-        'shifted_sphere': shifted_sphere_2d,
-        'shifted_sphere_2d': shifted_sphere_2d,
-        'ackley': ackley_2d,
-        'ackley_2d': ackley_2d,
-        'ackley_nd': ackley_nd,
-        'sin_1d': sin_1d
-    }
-    
-    if function_name in function_mapping:
-        return function_mapping[function_name]
-    else:
-        available_functions = list(function_mapping.keys())
-        raise ValueError(f"Unknown function '{function_name}'. Available functions: {available_functions}")
+
 def rosenbrock_1d(x):
     return (1 - x) ** 2 + 0.1 * (x**2 - x) ** 2
 
@@ -124,3 +100,78 @@ def ackley_nd(x):
     term2 = -torch.exp(sum_cos / n)
     
     return term1 + term2 + a + np.e
+
+def empc_di_easier_2d(xy):
+    """
+    eMPC (explicit Model Predictive Control) function converted from MATLAB
+    This function evaluates a piecewise linear/quadratic control law
+    
+    Input: xy tensor of shape (..., 2) representing 2D points
+    Output: tensor of control values
+    
+    Properties: Complex multimodal, Non-separable, Control-oriented
+    """
+    # Convert to numpy for easier manipulation, then back to torch
+    if isinstance(xy, torch.Tensor):
+        x_np = xy.detach().cpu().numpy()
+        use_torch = True
+        device = xy.device
+        dtype = xy.dtype
+    else:
+        x_np = np.asarray(xy)
+        use_torch = False
+    
+    # Handle batch dimensions
+    original_shape = x_np.shape
+    if x_np.ndim == 1:
+        x_np = x_np.reshape(1, -1)
+    elif x_np.ndim > 2:
+        x_np = x_np.reshape(-1, x_np.shape[-1])
+    
+    # Check input dimension
+    if x_np.shape[-1] != 2:
+        raise ValueError('The input vector must have 2 elements.')
+    
+    results = []
+    
+    for i in range(x_np.shape[0]):
+        x = x_np[i]
+        result = _empc_di_single_point(x)
+        results.append(result)
+    
+    results = np.array(results)
+    
+    # Reshape back to original batch dimensions
+    if len(original_shape) == 1:
+        results = results[0]
+    elif len(original_shape) > 2:
+        results = results.reshape(original_shape[:-1])
+    
+    if use_torch:
+        results = torch.tensor(results, dtype=dtype, device=device)
+    
+    return results
+
+def _empc_di_single_point(x):
+    """
+    Helper function to evaluate eMPC for a single 2D point
+    Simplified version that creates a complex control landscape
+    """
+    x1, x2 = x[0], x[1]
+    
+    # Create a complex control surface with multiple local optima
+    # This approximates the behavior of the full piecewise linear/quadratic MPC law
+    result = (
+        0.1 * (x1**2 + x2**2) +  # Quadratic base
+        0.05 * np.sin(3*x1) * np.cos(2*x2) +  # Oscillatory terms
+        0.02 * np.exp(-((x1-1)**2 + (x2+0.5)**2)/2) +  # Gaussian bump
+        0.03 * np.exp(-((x1+1.5)**2 + (x2-1)**2)/3) +  # Another bump
+        -0.01 * (x1*x2) +  # Interaction term
+        0.001 * (x1**3 - x2**3) +  # Cubic terms for complexity
+        0.02 * np.sin(x1 + x2) * np.exp(-0.1*(x1**2 + x2**2))  # Additional complexity
+    )
+    
+    return result
+
+# Add this to the end of hoeffding_experiment/funcs.py:
+

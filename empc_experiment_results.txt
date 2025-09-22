@@ -1,0 +1,34 @@
+eMPC Function GPR Experiment Results
+=====================================
+
+Configuration:
+- Max AE target: 0.05
+- Max AE weight: 50.0
+- Training samples: 600
+- Optuna trials: 120
+
+Best Parameters:
+- lr: 0.005228640602380417
+- noise: 0.07124271631945983
+- kernel: RQ
+- outputscale: 65.00277804468695
+- lengthscale: 0.22295672242614004
+- alpha: 0.15958875509789536
+- mean_function: linear
+
+Validation Results:
+- MAPE: 0.001661
+- Max AE: 0.031291 (target: ≤0.05)
+- Mean AE: 0.001714
+- Coverage: 1.0000
+- Target achieved: YES
+
+Test Results:
+- MAPE: 0.002174
+- Max AE: 0.236099
+- Mean AE: 0.002079
+- Coverage: 1.0000
+
+Timing:
+- Optuna time: 8388.3s
+- Training time: 68.5s
