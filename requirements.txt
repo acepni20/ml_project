@@ -1,0 +1,24 @@
+# requirements.txt
+#hoeffding_bound.py için
+
+python: 3.8.19
+platform: Windows-10-10.0.19045-SP0
+numpy: 1.24.3
+pandas: 2.0.3
+optuna: 4.4.0
+torch: 2.0.1+cpu
+gpytorch: 1.13
+linear_operator: 0.5.3
+scikit-learn: 1.3.0
+matplotlib: 3.7.3
+#gpr_hoeffding.py için
+python: 3.8.19
+platform: Windows-10-10.0.19045-SP0
+numpy: 1.24.3
+pandas: 2.0.3
+optuna: 4.4.0
+torch: 2.0.1+cpu
+gpytorch: 1.13
+linear_operator: 0.5.3
+scikit-learn: 1.3.0
+matplotlib: 3.7.3
