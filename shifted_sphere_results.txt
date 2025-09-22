@@ -1,9 +1,0 @@
-=== SHIFTED SPHERE FUNCTION GPR EXPERIMENT RESULTS ===
-
-Global minimum: (1.5, -1.0)
-Execution time: 122.1s
-Best kernel: RQ
-Best mean: linear
-Test MAPE: 0.014467
-Test Coverage: 0.973
-Best params: {'lr': 0.025195931481957513, 'noise': 0.12973882577665571, 'kernel': 'RQ', 'outputscale': 99.42402320687154, 'lengthscale': 0.4795518423175579, 'alpha': 0.10133467421493123, 'mean_function': 'linear'}
