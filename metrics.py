@@ -13,3 +13,8 @@ def mae(y_true, y_pred):
     """Mean Absolute Error - kontrol sistemleri için ideal metrik."""
     y_true, y_pred = np.array(y_true), np.array(y_pred)
     return np.mean(np.abs(y_true - y_pred))
+
+def max_ae(y_true, y_pred):
+    """Maximum Absolute Error - en kötü durum hatası."""
+    y_true, y_pred = np.array(y_true), np.array(y_pred)
+    return np.max(np.abs(y_true - y_pred))

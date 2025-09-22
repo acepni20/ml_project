@@ -5,7 +5,7 @@ from model import ExactGPModel
 from train import train_one
 from predict import predict_latent_mean_std
 from config import Config
-from metrics import mae
+from metrics import mae, max_ae
 
 def objective_mae(trial, cfg: Config, train_x, train_y_obs, val_x, val_y_lat):
     """
@@ -34,7 +34,7 @@ def objective_mae(trial, cfg: Config, train_x, train_y_obs, val_x, val_y_lat):
 
     # Calculate MAE and MAX AE
     val_mae = mae(val_lat, mu_val)
-    val_max_ae = np.max(np.abs(val_lat - mu_val))  # Maximum absolute error
+    val_max_ae = max_ae(val_lat, mu_val)  # Maximum absolute error
     
     # Coverage calculation
     coverage_val = np.mean((val_lat >= mu_val - 1.96*std_val) & (val_lat <= mu_val + 1.96*std_val))
