@@ -2,7 +2,7 @@ import gpytorch
 import torch
 import numpy as np
 from kernels_enhanced import build_kernel_enhanced
-from kernels import build_mean_function, build_kernel
+from kernels import build_mean_function, build_kernel, rebuild_from_params
 from model import ExactGPModel
 from train import train_one
 from predict import predict_latent_mean_std

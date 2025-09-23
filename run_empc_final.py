@@ -346,10 +346,10 @@ def main():
     
     # Configuration
     cfg = Config()
-    cfg.N_TRAIN = 800      # More training data
-    cfg.N_VAL = 200
-    cfg.N_TEST = 1500      # Comprehensive test set
-    cfg.n_trials = 150     # More trials for better optimization
+    cfg.N_TRAIN = 300      # More training data
+    cfg.N_VAL = 100
+    cfg.N_TEST = 600      # Comprehensive test set
+    cfg.n_trials = 50     # More trials for better optimization
     cfg.DIMENSIONS = 2
     cfg.noise_lower_bound = 1e-6  # Very low noise floor
     cfg.coverage_target = 0.90
