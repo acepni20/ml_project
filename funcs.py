@@ -139,7 +139,7 @@ def empc_2d(xy):
     
     Note: Returns NaN for invalid regions - use with rejection sampling!
     """
-    from .eMPC_di import eMPC_di
+    from eMPC_di import eMPC_di
     
     # Handle both single points and batches
     if xy.ndim == 1:

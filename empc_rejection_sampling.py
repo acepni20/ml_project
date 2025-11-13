@@ -2,8 +2,8 @@
 
 import numpy as np
 import torch
-from .funcs import empc_nd
-from .config import Config
+from funcs import empc_nd
+from config import Config
 
 def rejection_sampling_empc(n_samples, domain_min=-5.0, domain_max=5.0, max_attempts=None, seed=42):
     """
